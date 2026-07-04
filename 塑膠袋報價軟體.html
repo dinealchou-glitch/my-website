@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>塑膠袋報價軟體</title>
+<style>
+  :root{
+    --paper:#eae5d8;
+    --ink:#2b2a28;
+    --ink-soft:#5c5a54;
+    --rule:#c9c2ac;
+    --accent:#a13d2b;
+    --accent-soft:#c96a4f;
+    --card:#f4f1e8;
+    --good:#3d6b4f;
+    --mono: 'IBM Plex Mono','SFMono-Regular',Consolas,monospace;
+    --serif: 'Noto Serif TC','Georgia',serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(0,0,0,0.035) 28px),
+      repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(0,0,0,0.02) 28px);
+    color:var(--ink);
+    font-family:var(--serif);
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  header{margin-bottom:26px;border-bottom:2px solid var(--ink);padding-bottom:14px;}
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:0.18em;
+    color:var(--accent);text-transform:uppercase;margin-bottom:6px;
+  }
+  h1{font-size:30px;margin:0 0 4px;font-weight:700;}
+  .sub{color:var(--ink-soft);font-size:15px;font-family:var(--mono);}
+
+  .card{
+    background:var(--card);border:1.5px solid var(--ink);border-radius:2px;
+    padding:20px 22px 18px;margin-bottom:18px;position:relative;
+    box-shadow:3px 3px 0 rgba(43,42,40,0.08);
+  }
+  .card-title{
+    font-family:var(--mono);font-size:14px;letter-spacing:0.1em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 14px;display:flex;align-items:center;gap:8px;
+  }
+  .card-title::before{content:'';width:16px;height:1.5px;background:var(--accent);display:inline-block;}
+
+  .row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+  .field{flex:1;min-width:120px;}
+  label{
+    display:block;font-family:var(--mono);font-size:13px;
+    color:var(--ink-soft);margin-bottom:5px;letter-spacing:0.03em;
+  }
+  input[type=number], input[type=text], input[type=date]{
+    width:100%;font-family:var(--mono);font-size:16px;padding:8px 10px;
+    border:1.5px solid var(--rule);background:#fff;border-radius:2px;color:var(--ink);
+  }
+  input[type=number]:disabled, input[type=text]:disabled{background:#e7e3d8;color:var(--ink-soft);}
+  input[type=number]:focus, input[type=text]:focus, input[type=date]:focus{outline:none;border-color:var(--accent);}
+  input[type=file]{
+    width:100%;font-family:var(--mono);font-size:14px;padding:8px 0;color:var(--ink);
+  }
+
+  .toggle{
+    display:inline-flex;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;
+    font-family:var(--mono);font-size:13px;margin-bottom:14px;
+  }
+  .toggle button{
+    border:none;background:var(--card);color:var(--ink);padding:7px 13px;
+    cursor:pointer;font-family:var(--mono);font-size:13px;
+  }
+  .toggle button.active{background:var(--ink);color:var(--card);}
+
+  .checkline{
+    display:flex;align-items:center;gap:8px;margin-bottom:12px;
+    font-family:var(--mono);font-size:13px;color:var(--ink-soft);
+  }
+  .checkline input{width:16px;height:16px;}
+
+  .result{
+    margin-top:10px;padding-top:12px;border-top:1.5px dashed var(--rule);
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;
+  }
+  .result .rlabel{font-family:var(--mono);font-size:13px;color:var(--ink-soft);}
+  .result .rval{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--accent);}
+  .result .runit{font-size:14px;color:var(--ink-soft);margin-left:4px;}
+
+  .breakdown{font-family:var(--mono);font-size:14px;}
+  .brow{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted var(--rule);}
+  .brow span:last-child{color:var(--ink);}
+  .btotal{
+    display:flex;justify-content:space-between;padding:12px 0 4px;margin-top:6px;
+    border-top:2px solid var(--ink);font-size:21px;font-weight:700;color:var(--accent);
+  }
+
+  .quote-grid{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;}
+  .quote-box{
+    flex:1;min-width:140px;background:#fff;border:1.5px solid var(--ink);
+    border-radius:2px;padding:12px 14px;text-align:center;
+  }
+  .quote-box .qlabel{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-bottom:6px;}
+  .quote-box .qval{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--ink);}
+
+  .warn{
+    margin-top:12px;padding:10px 12px;background:#fbeadf;border:1.5px solid var(--accent-soft);
+    border-radius:2px;font-family:var(--mono);font-size:13px;color:var(--accent);
+  }
+  .note{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-top:6px;}
+
+  @media (max-width: 480px) {
+    body{ padding:16px 12px 48px; }
+    h1{ font-size:23px; }
+    .card{ padding:16px 14px 14px; }
+    .row{ gap:10px; margin-bottom:10px; }
+    .field{ min-width:100%; }
+    .toggle{ width:100%; }
+    .toggle button{ flex:1; padding:10px 6px; font-size:12px; }
+    .checkline{ padding:4px 0; }
+    .checkline input{ width:20px; height:20px; }
+    .quote-box{ min-width:100%; }
+    .quote-grid{ gap:10px; }
+    button{ min-height:44px; }
+    input[type=number], input[type=text], input[type=date], textarea{ font-size:16px; }
+  }
+  footer{text-align:center;font-family:var(--mono);font-size:11px;color:var(--ink-soft);margin-top:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div style="font-family:var(--mono);font-size:12px;color:var(--ink-soft);text-align:center;padding:6px 0 10px;border-bottom:1px solid var(--rule);margin-bottom:16px;">
+    新力塑膠有限公司　|　電話:02-2902-2598　|　地址:新北市新莊區壽山路33號之20
+  </div>
+
+  <header>
+    <div class="eyebrow">Plastic Bag Quotation Tool</div>
+    <h1>塑膠袋報價軟體</h1>
+    <div class="sub">尺寸換算 · 數量⇄重量 · 加工費 · 總報價</div>
+  </header>
+
+  <!-- 規格與重量 -->
+  <div class="card">
+    <p class="card-title">規格 &amp; 數量⇄重量</p>
+    <label style="margin-top:2px;">袋型</label>
+    <div class="toggle" id="bagTypeToggle">
+      <button data-type="flat" class="active">平口袋</button>
+      <button data-type="vest">背心袋</button>
+      <button data-type="handle">手提袋</button>
+      <button data-type="separator">隔層膜</button>
+      <button data-type="selfadh">自黏袋</button>
+      <button data-type="tamper">破壞袋</button>
+    </div>
+    <div class="row" id="vestCutRow" style="display:none;">
+      <div class="field">
+        <label>裁切損耗-長 (公分)</label>
+        <input type="number" id="vestCutLen" step="0.1" value="7">
+      </div>
+      <div class="field">
+        <label>裁切損耗-寬 (公分)</label>
+        <input type="number" id="vestCutWid" step="0.1" value="2.5">
+      </div>
+    </div>
+    <div class="row" id="handleCutRow" style="display:none;">
+      <div class="field">
+        <label>裁切損耗-長 (公分)</label>
+        <input type="number" id="handleCutLen" step="0.1" value="7">
+      </div>
+      <div class="field">
+        <label>裁切損耗-寬 (公分)</label>
+        <input type="number" id="handleCutWid" step="0.1" value="2.5">
+      </div>
+    </div>
+    <p class="note" id="cutNote" style="display:none;">每個袋子額外扣除裁切損耗區域(長×寬)的材料重量,計入計價重量</p>
+    <p class="note" id="separatorNote" style="display:none;">隔層膜:袋子分割為 2 張,重量不變、數量 × 2 計算</p>
+
+    <div class="row">
+      <div class="field">
+        <label>長 (公分)</label>
+        <input type="number" id="len" step="0.001" value="24">
+        <p class="note" id="lenConv" style="margin-top:4px;">—</p>
+      </div>
+      <div class="field">
+        <label>寬 (公分)</label>
+        <input type="number" id="wid" step="0.001" value="18">
+        <p class="note" id="widConv" style="margin-top:4px;">—</p>
+      </div>
+      <div class="field">
+        <label>厚度 (mm)</label>
+        <input type="number" id="thick" step="0.001" value="2.032">
+      </div>
+      <div class="field">
+        <label>印刷色數</label>
+        <input type="number" id="printColors" step="1" value="0" min="0">
+      </div>
+    </div>
+
+    <div class="toggle" id="qwToggle">
+      <button data-mode="w" class="active">輸入重量 → 求數量</button>
+      <button data-mode="q">輸入數量 → 求重量</button>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label id="knownLabel">總重量 (公斤)</label>
+        <input type="number" id="known" step="1" value="100">
+      </div>
+    </div>
+    <div class="result">
+      <span class="rlabel" id="outLabel">數量</span>
+      <span><span class="rval" id="calcOut">—</span><span class="runit" id="calcOutUnit">PCS</span></span>
+    </div>
+    <p class="note">單件重量 = 厚度 × 寬(英吋) × 長(英吋) ÷ 370 ÷ 2.2　|　長寬以公分輸入,系統自動換算成英吋計算<br>背心袋/手提袋:依「裁切損耗面積 ÷ 長×寬總面積」的比例,反推每件實際耗用的材料重量,數量⇄重量換算與所有費用都會反映這個比例</p>
+  </div>
+
+  <!-- 費用設定 -->
+  <div class="card">
+    <p class="card-title">費用設定</p>
+
+    <label style="margin-top:2px;">製程費用(勾選後才會出現欄位)</label>
+    <div class="checkline"><input type="checkbox" id="enableBlow"> 吹袋</div>
+    <div class="row" id="rowBlow" style="display:none;">
+      <div class="field">
+        <label>費用 (元/公斤)</label>
+        <input type="number" id="procBlowFee" step="1" value="0">
+      </div>
+    </div>
+
+    <div class="checkline"><input type="checkbox" id="enableDye"> 染色</div>
+    <div class="row" id="rowDye" style="display:none;">
+      <div class="field">
+        <label>費用 (元/公斤)</label>
+        <input type="number" id="procDyeFee" step="1" value="0">
+      </div>
+    </div>
+
+    <div class="checkline"><input type="checkbox" id="enablePrintProc"> 印刷</div>
+    <div class="row" id="rowPrintProc" style="display:none;">
+      <div class="field">
+        <label>費用 (元/公斤)</label>
+        <input type="number" id="procPrintFee" step="1" value="0">
+      </div>
+    </div>
+
+    <div class="checkline"><input type="checkbox" id="enableSeal"> 封口</div>
+    <div class="row" id="rowSeal" style="display:none;">
+      <div class="field">
+        <label>費用 (元/公斤)</label>
+        <input type="number" id="procSealFee" step="1" value="0">
+      </div>
+    </div>
+
+    <div class="checkline"><input type="checkbox" id="enableSelfAdh"> 自黏膠(每M價格 × 使用長度)</div>
+    <div class="row" id="rowSelfAdh" style="display:none;">
+      <div class="field">
+        <label>每M價格 (元/M)</label>
+        <input type="number" id="selfAdhPrice" step="0.1" value="0">
+      </div>
+      <div class="field">
+        <label>使用長度 (M,自動帶入總長度)</label>
+        <input type="text" id="selfAdhLen" value="0" disabled>
+      </div>
+      <div class="field">
+        <label>費用小計</label>
+        <input type="text" id="selfAdhCostDisplay" value="0" disabled>
+      </div>
+    </div>
+
+    <div class="checkline"><input type="checkbox" id="enableTamper"> 破壞膠(每M價格 × 使用長度)</div>
+    <div class="row" id="rowTamper" style="display:none;">
+      <div class="field">
+        <label>每M價格 (元/M)</label>
+        <input type="number" id="tamperPrice" step="0.1" value="0">
+      </div>
+      <div class="field">
+        <label>使用長度 (M,自動帶入總長度)</label>
+        <input type="text" id="tamperLen" value="0" disabled>
+      </div>
+      <div class="field">
+        <label>費用小計</label>
+        <input type="text" id="tamperCostDisplay" value="0" disabled>
+      </div>
+    </div>
+
+    <label style="margin-top:2px;">原料本月價格(元/公斤)</label>
+    <div class="row">
+      <div class="field">
+        <label>LD 本月價格</label>
+        <input type="number" id="ldMonthPrice" step="0.1" value="">
+      </div>
+      <div class="field">
+        <label>LLD 本月價格</label>
+        <input type="number" id="lldMonthPrice" step="0.1" value="">
+      </div>
+      <div class="field">
+        <label>HD 本月價格</label>
+        <input type="number" id="hdMonthPrice" step="0.1" value="">
+      </div>
+      <div class="field">
+        <label>MLL 本月價格</label>
+        <input type="number" id="mllMonthPrice" step="0.1" value="">
+      </div>
+    </div>
+    <p class="note" style="margin-top:-6px;">填「本月價格」後,下方單價會自動更新(仍可手動覆寫調整)</p>
+
+    <label style="margin-top:8px;">原料用量(每包 25 公斤)、比例(自動計算)與單價(元/公斤)</label>
+    <div class="row">
+      <div class="field">
+        <label>LD 包數</label>
+        <input type="number" id="ldBags" step="1" value="4" min="0">
+      </div>
+      <div class="field">
+        <label>LD 公斤</label>
+        <input type="text" id="ldKgDisplay" value="—" disabled>
+      </div>
+      <div class="field">
+        <label>LD 比例 %</label>
+        <input type="text" id="ldPct" value="—" disabled>
+      </div>
+      <div class="field">
+        <label>LD 單價</label>
+        <input type="number" id="ldPrice" step="0.1" value="0">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>LLD 包數</label>
+        <input type="number" id="lldBags" step="1" value="0" min="0">
+      </div>
+      <div class="field">
+        <label>LLD 公斤</label>
+        <input type="text" id="lldKgDisplay" value="—" disabled>
+      </div>
+      <div class="field">
+        <label>LLD 比例 %</label>
+        <input type="text" id="lldPct" value="—" disabled>
+      </div>
+      <div class="field">
+        <label>LLD 單價</label>
+        <input type="number" id="lldPrice" step="0.1" value="0">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>HD 包數</label>
+        <input type="number" id="hdBags" step="1" value="0" min="0">
+      </div>
+      <div class="field">
+        <label>HD 公斤</label>
+        <input type="text" id="hdKgDisplay" value="—" disabled>
+      </div>
+      <div class="field">
+        <label>HD 比例 %</label>
+        <input type="text" id="hdPct" value="—" disabled>
+      </div>
+      <div class="field">
+        <label>HD 單價</label>
+        <input type="number" id="hdPrice" step="0.1" value="0">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>MLL 包數</label>
+        <input type="number" id="mllBags" step="1" value="0" min="0">
+      </div>
+      <div class="field">
+        <label>MLL 公斤</label>
+        <input type="text" id="mllKgDisplay" value="—" disabled>
+      </div>
+      <div class="field">
+        <label>MLL 比例 %</label>
+        <input type="text" id="mllPct" value="—" disabled>
+      </div>
+      <div class="field">
+        <label>MLL 單價</label>
+        <input type="number" id="mllPrice" step="0.1" value="0">
+      </div>
+    </div>
+    <div class="result" style="margin-top:6px;">
+      <span class="rlabel">加權平均原料單價</span>
+      <span><span class="rval" id="weightedMaterialPrice">—</span><span class="runit">元/公斤</span></span>
+    </div>
+    <div id="pctWarn"></div>
+
+    <label style="margin-top:4px;">每色版費 (元/色,填 0 代表不印刷)</label>
+    <div class="row">
+      <div class="field">
+        <input type="number" id="printFee" step="1" value="0">
+      </div>
+    </div>
+
+    <label style="margin-top:4px;">特殊加工費 (元/公斤,打孔/封底等,填 0 代表不計費)</label>
+    <div class="row">
+      <div class="field">
+        <input type="number" id="specialFee" step="0.1" value="0">
+      </div>
+    </div>
+
+    <label style="margin-top:4px;">運費/包裝 (元/公斤,填 0 代表不計費)</label>
+    <div class="row">
+      <div class="field">
+        <input type="number" id="shipFee" step="0.1" value="0">
+      </div>
+    </div>
+  </div>
+
+  <!-- 客戶資訊 -->
+  <div class="card">
+    <p class="card-title">報價單資訊</p>
+    <div class="row">
+      <div class="field">
+        <label>客戶名稱</label>
+        <input type="text" id="customerName" placeholder="請輸入客戶名稱(留空則不顯示)">
+      </div>
+      <div class="field">
+        <label>報價日期</label>
+        <input type="date" id="quoteDate">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>品名/規格(自動帶入長×寬×厚度)</label>
+        <input type="text" id="productNote" disabled>
+      </div>
+    </div>
+    <label style="margin-top:4px;">報價單位</label>
+    <div class="toggle" id="quoteUnitToggle">
+      <button data-unit="kg" class="active">以公斤報價</button>
+      <button data-unit="pcs">以 PCS 報價</button>
+    </div>
+    <label style="margin-top:10px;">備註(固定內容,不可編輯)</label>
+    <div class="row">
+      <div class="field">
+        <textarea id="quoteRemark" rows="12" disabled
+          style="width:100%;font-family:var(--serif);font-size:15px;line-height:1.7;padding:8px 10px;border:1.5px solid var(--rule);background:#e7e3d8;border-radius:2px;color:var(--ink);resize:vertical;">1.基本工作天:圖稿確認後,需約14~21個工作天(不含例假日)。
+2.實際交貨數量正負10%,並按照實際出貨量結帳。
+3.途中變更:更改原稿或有所增減,因製版為凹版如經製程則無法更改,如需更改,除另付版費外,並得已順延交貨日期。
+4.版銅保留有效期限為1年,如超過期限未二次訂貨,造成版氧化生繡,得再酌收版費。(收取之版費僅為設計排版加工費用,未包含銅管費用。)
+5.確認報價單內容後請簽名回傳,報價單有效期限30天。(原料價會浮動,超過30天請重新估價)</textarea>
+      </div>
+    </div>
+    <label style="margin-top:10px;">圖樣(可上傳產品/袋型設計圖,顯示在報價單上)</label>
+    <div class="row">
+      <div class="field">
+        <input type="file" id="quoteImageInput" accept="image/*">
+      </div>
+      <div class="field" style="flex:0 0 140px;">
+        <img id="quoteImagePreview" style="display:none;max-width:100%;max-height:100px;border:1.5px solid var(--rule);border-radius:2px;">
+      </div>
+      <div class="field" style="flex:0 0 100px;">
+        <button id="quoteImageClearBtn" type="button" style="display:none;width:100%;font-family:var(--mono);font-size:12px;padding:9px 8px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:2px;cursor:pointer;">移除圖片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 報價結果 -->
+  <div class="card">
+    <p class="card-title">報價結果</p>
+    <div class="breakdown" id="breakdown"></div>
+    <div id="warnBox"></div>
+    <div class="quote-grid">
+      <div class="quote-box">
+        <div class="qlabel">每公斤單價</div>
+        <div class="qval" id="perKgPrice">—</div>
+      </div>
+      <div class="quote-box">
+        <div class="qlabel">每 PCS 單價</div>
+        <div class="qval" id="perPcsPrice">—</div>
+      </div>
+    </div>
+    <button id="genQuoteBtn" style="margin-top:16px;width:100%;font-family:var(--mono);font-size:13px;letter-spacing:0.05em;padding:12px;background:var(--ink);color:var(--card);border:none;border-radius:2px;cursor:pointer;">產生報價單</button>
+  </div>
+
+  <footer>370 / 2.2 常數依原始換算表設定 · 費用項目可依實際報價方式調整</footer>
+</div>
+
+<!-- 列印用報價單 -->
+<div id="quoteSheet" style="display:none;">
+  <div class="wrap" style="max-width:700px;">
+    <div style="border-bottom:2px solid #2b2a28;padding-bottom:4px;margin-bottom:20px;">
+      <div style="font-family:var(--mono);font-size:11px;letter-spacing:0.18em;color:var(--accent);text-transform:uppercase;">Quotation</div>
+      <h1 style="font-size:26px;margin:4px 0;">報價單</h1>
+      <div id="qsCompany" style="font-family:var(--serif);font-size:20px;font-weight:700;margin-bottom:4px;"></div>
+      <div id="qsCompanyContact" style="font-family:var(--mono);font-size:14px;color:var(--ink-soft);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;"></div>
+      <div id="qsMeta" style="font-family:var(--mono);font-size:15px;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:8px;margin-top:4px;"></div>
+    </div>
+    <div id="qsBody"></div>
+    <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;">
+      <button onclick="window.print()" style="flex:1;min-width:140px;font-family:var(--mono);font-size:13px;padding:12px;background:var(--ink);color:var(--card);border:none;border-radius:2px;cursor:pointer;">列印 / 存成 PDF</button>
+      <button id="backToFormBtn" style="flex:1;min-width:140px;font-family:var(--mono);font-size:13px;padding:12px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);border-radius:2px;cursor:pointer;">返回編輯</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  #quoteSheet .card-title{ font-size:14px; }
+  #quoteSheet .brow{ font-size:15px; padding:7px 0; }
+  #quoteSheet .qlabel{ font-size:13px; }
+  #quoteSheet .qval{ font-size:24px; }
+  #quoteSheet h1{ font-size:30px; }
+
+  @media print {
+    body > .wrap { display:none !important; }
+    #quoteSheet button { display:none !important; }
+    #quoteSheet { display:block !important; }
+  }
+</style>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  function computeWeightedMaterialPrice(){
+    const BAG_KG = 25;
+    const ldKg = (parseFloat($('ldBags').value)||0) * BAG_KG;
+    const lldKg = (parseFloat($('lldBags').value)||0) * BAG_KG;
+    const hdKg = (parseFloat($('hdBags').value)||0) * BAG_KG;
+    const mllKg = (parseFloat($('mllBags').value)||0) * BAG_KG;
+    const ldPrice = parseFloat($('ldPrice').value)||0;
+    const lldPrice = parseFloat($('lldPrice').value)||0;
+    const hdPrice = parseFloat($('hdPrice').value)||0;
+    const mllPrice = parseFloat($('mllPrice').value)||0;
+    const kgSum = ldKg + lldKg + hdKg + mllKg;
+    const weighted = kgSum>0 ? (ldKg*ldPrice + lldKg*lldPrice + hdKg*hdPrice + mllKg*mllPrice)/kgSum : 0;
+    $('ldKgDisplay').value = ldKg.toFixed(1);
+    $('lldKgDisplay').value = lldKg.toFixed(1);
+    $('hdKgDisplay').value = hdKg.toFixed(1);
+    $('mllKgDisplay').value = mllKg.toFixed(1);
+    $('ldPct').value = kgSum>0 ? (ldKg/kgSum*100).toFixed(1)+'%' : '—';
+    $('lldPct').value = kgSum>0 ? (lldKg/kgSum*100).toFixed(1)+'%' : '—';
+    $('hdPct').value = kgSum>0 ? (hdKg/kgSum*100).toFixed(1)+'%' : '—';
+    $('mllPct').value = kgSum>0 ? (mllKg/kgSum*100).toFixed(1)+'%' : '—';
+    $('weightedMaterialPrice').textContent = weighted.toFixed(1);
+    $('pctWarn').innerHTML = '';
+    return weighted;
+  }
+  ['ldBags','ldPrice','lldBags','lldPrice','hdBags','hdPrice','mllBags','mllPrice'].forEach(id=>{
+    $(id).addEventListener('input', update);
+  });
+
+  // 本月價格變動時,自動更新下方單價
+  [['ldMonthPrice','ldPrice'],['lldMonthPrice','lldPrice'],['hdMonthPrice','hdPrice'],['mllMonthPrice','mllPrice']].forEach(([srcId,destId])=>{
+    $(srcId).addEventListener('input', ()=>{
+      const v = $(srcId).value;
+      if(v !== ''){ $(destId).value = v; }
+      update();
+    });
+  });
+
+  // ---- 袋型 ----
+  let currentTotal = 0;
+  let quoteImageData = null;
+  let bagType = 'flat'; // flat | vest | separator
+  const bagTypeToggle = $('bagTypeToggle');
+  bagTypeToggle.addEventListener('click', e=>{
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    bagType = btn.dataset.type;
+    [...bagTypeToggle.children].forEach(b=>b.classList.toggle('active', b===btn));
+    const showCut = bagType === 'vest' || bagType === 'handle';
+    $('vestCutRow').style.display = bagType === 'vest' ? 'flex' : 'none';
+    $('handleCutRow').style.display = bagType === 'handle' ? 'flex' : 'none';
+    $('cutNote').style.display = showCut ? 'block' : 'none';
+    $('separatorNote').style.display = bagType === 'separator' ? 'block' : 'none';
+    update();
+  });
+  $('vestCutLen').addEventListener('input', update);
+  $('vestCutWid').addEventListener('input', update);
+  $('handleCutLen').addEventListener('input', update);
+  $('handleCutWid').addEventListener('input', update);
+
+  // ---- 數量⇄重量 ----
+  let qwMode = 'w'; // q = 輸入數量, w = 輸入重量
+  const qwToggle = $('qwToggle');
+  qwToggle.addEventListener('click', e=>{
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    qwMode = btn.dataset.mode;
+    [...qwToggle.children].forEach(b=>b.classList.toggle('active', b===btn));
+    if(qwMode === 'q'){
+      $('knownLabel').textContent = '數量 (PCS)';
+      $('known').value = 8000;
+      $('outLabel').textContent = '總重量';
+      $('calcOutUnit').textContent = '公斤';
+    } else {
+      $('knownLabel').textContent = '總重量 (公斤)';
+      $('known').value = 100;
+      $('outLabel').textContent = '數量';
+      $('calcOutUnit').textContent = 'PCS';
+    }
+    update();
+  });
+
+  function getSpec(){
+    const lenCm = parseFloat($('len').value);
+    const widCm = parseFloat($('wid').value);
+    const thickMm = parseFloat($('thick').value);
+    const known = parseFloat($('known').value);
+    const len = lenCm/2.54; // 轉英吋
+    const wid = widCm/2.54; // 轉英吋
+    const thick = thickMm; // 厚度直接代入公式,不做單位轉換
+    let netUnitWeight = (thick*wid*len)/370/2.2; // kg per piece(不含損耗)
+    if(bagType === 'separator') netUnitWeight = netUnitWeight/2; // 分割為2張,重量不變、數量x2 → 單片計價重量減半
+
+    let wastePct = 0;
+    if(bagType === 'vest' || bagType === 'handle'){
+      const cutLenId = bagType === 'vest' ? 'vestCutLen' : 'handleCutLen';
+      const cutWidId = bagType === 'vest' ? 'vestCutWid' : 'handleCutWid';
+      const cutLenCm = parseFloat($(cutLenId).value)||0;
+      const cutWidCm = parseFloat($(cutWidId).value)||0;
+      const grossArea = lenCm*widCm;
+      wastePct = grossArea>0 ? (cutLenCm*cutWidCm)/grossArea : 0;
+    }
+    const unitWeight = wastePct>0 ? netUnitWeight/(1+wastePct) : netUnitWeight; // 依裁切損耗面積比例調整後的實際單重
+
+    let count, totalWeight;
+    if(qwMode === 'q'){
+      count = known;
+      totalWeight = unitWeight * count;
+    } else {
+      totalWeight = known;
+      count = unitWeight > 0 ? totalWeight/unitWeight : NaN;
+    }
+    return {len,wid,thick,thickMm,unitWeight,netUnitWeight,wastePct,count,totalWeight};
+  }
+
+  // ---- checkbox show/hide ----
+  function bindCheck(checkId, inputId, rowId){
+    const chk = $(checkId), inp = $(inputId), row = $(rowId);
+    chk.addEventListener('change', ()=>{
+      row.style.display = chk.checked ? 'flex' : 'none';
+      if(!chk.checked) inp.value = 0;
+      update();
+    });
+  }
+  function bindCheckMulti(checkId, inputIds, rowId){
+    const chk = $(checkId), row = $(rowId);
+    chk.addEventListener('change', ()=>{
+      row.style.display = chk.checked ? 'flex' : 'none';
+      if(!chk.checked){ inputIds.forEach(id=>{ $(id).value = 0; }); }
+      update();
+    });
+  }
+  bindCheck('enableBlow','procBlowFee','rowBlow');
+  bindCheck('enableDye','procDyeFee','rowDye');
+  bindCheck('enablePrintProc','procPrintFee','rowPrintProc');
+  bindCheck('enableSeal','procSealFee','rowSeal');
+  bindCheckMulti('enableSelfAdh', ['selfAdhLen','selfAdhPrice'], 'rowSelfAdh');
+  bindCheckMulti('enableTamper', ['tamperLen','tamperPrice'], 'rowTamper');
+
+  function updateDimConv(){
+    const lenCm = parseFloat($('len').value);
+    const widCm = parseFloat($('wid').value);
+    $('lenConv').textContent = isNaN(lenCm) ? '—' : `= ${(lenCm/2.54).toFixed(4)} 英吋`;
+    $('widConv').textContent = isNaN(widCm) ? '—' : `= ${(widCm/2.54).toFixed(4)} 英吋`;
+  }
+  $('len').addEventListener('input', updateDimConv);
+  $('wid').addEventListener('input', updateDimConv);
+
+  function update(){
+    updateDimConv();
+    const spec = getSpec();
+    if(isNaN(spec.unitWeight) || isNaN(spec.count) || isNaN(spec.totalWeight)){
+      $('calcOut').textContent = '—';
+      $('breakdown').innerHTML = '<p class="note">請輸入完整的長、寬、厚度與數量/重量。</p>';
+      $('perKgPrice').textContent='—'; $('perPcsPrice').textContent='—';
+      return;
+    }
+    $('calcOut').textContent = qwMode==='q' ? spec.totalWeight.toFixed(4) : Math.round(spec.count);
+
+
+    const costingWeight = spec.totalWeight;
+
+    const weightedMaterialPrice = computeWeightedMaterialPrice();
+    const materialCost = weightedMaterialPrice * costingWeight;
+    const specialCost = (parseFloat($('specialFee').value)||0) * costingWeight;
+    const printColors = parseFloat($('printColors').value)||0;
+    const printCost = (parseFloat($('printFee').value)||0) * printColors;
+    const shipCost = (parseFloat($('shipFee').value)||0) * costingWeight;
+
+    const blowCost = (parseFloat($('procBlowFee').value)||0) * costingWeight;
+    const dyeCost = (parseFloat($('procDyeFee').value)||0) * costingWeight;
+    const procPrintCost = (parseFloat($('procPrintFee').value)||0) * costingWeight;
+    const sealCost = (parseFloat($('procSealFee').value)||0) * costingWeight;
+    const lenCmForTape = parseFloat($('len').value)||0;
+    const totalTapeLenM = (lenCmForTape/100) * (spec.count||0);
+    $('selfAdhLen').value = totalTapeLenM.toFixed(3);
+    $('tamperLen').value = totalTapeLenM.toFixed(3);
+    const selfAdhCost = totalTapeLenM * (parseFloat($('selfAdhPrice').value)||0);
+    const tamperCost = totalTapeLenM * (parseFloat($('tamperPrice').value)||0);
+    $('selfAdhCostDisplay').value = selfAdhCost.toFixed(1);
+    $('tamperCostDisplay').value = tamperCost.toFixed(1);
+
+    let total = materialCost + specialCost + printCost + shipCost + blowCost + dyeCost + procPrintCost + sealCost + selfAdhCost + tamperCost;
+
+    let rows = '';
+    if(bagType === 'vest' || bagType === 'handle'){
+      rows += brow('裁切損耗面積比例', (spec.wastePct*100), '%');
+      rows += brow('總重量(計價用)', costingWeight, '公斤');
+    }
+    rows += brow('原料費', materialCost);
+    if(blowCost) rows += brow('吹袋費用', blowCost);
+    if(dyeCost) rows += brow('染色費用', dyeCost);
+    if(procPrintCost) rows += brow('印刷費用', procPrintCost);
+    if(sealCost) rows += brow('封口費用', sealCost);
+    if(selfAdhCost) rows += brow('自黏膠費用', selfAdhCost);
+    if(tamperCost) rows += brow('破壞膠費用', tamperCost);
+    if(specialCost) rows += brow('特殊加工費', specialCost);
+    if(printCost) rows += brow(`印刷/版費(${printColors}色)`, printCost);
+    if(shipCost) rows += brow('運費/包裝', shipCost);
+
+    let warnHtml = '';
+    $('breakdown').innerHTML = rows + `<div class="btotal"><span>總報價</span><span>NT$ ${total.toLocaleString(undefined,{maximumFractionDigits:0})}</span></div>`;
+    currentTotal = total;
+    $('warnBox').innerHTML = warnHtml;
+
+    $('perKgPrice').textContent = spec.totalWeight>0 ? 'NT$'+(total/spec.totalWeight).toFixed(2) : '—';
+    $('perPcsPrice').textContent = spec.count>0 ? 'NT$'+(total/spec.count).toFixed(3) : '—';
+  }
+
+  function brow(label, val, unit){
+    const u = unit || 'NT$';
+    const formatted = unit ? val.toLocaleString(undefined,{maximumFractionDigits:3}) : val.toLocaleString(undefined,{maximumFractionDigits:1});
+    return `<div class="brow"><span>${label}</span><span>${unit ? formatted+' '+unit : 'NT$ '+formatted}</span></div>`;
+  }
+
+  ['len','wid','thick','known','printFee','printColors','specialFee','shipFee','procBlowFee','procDyeFee','procPrintFee','procSealFee','selfAdhLen','selfAdhPrice','tamperLen','tamperPrice'].forEach(id=>{
+    $(id).addEventListener('input', update);
+  });
+
+  // ---- 品名/規格自動帶入長x寬x厚度 ----
+  function updateProductNote(){
+    const lenCm = $('len').value, widCm = $('wid').value, thickMm = $('thick').value;
+    $('productNote').value = `${lenCm} × ${widCm} 公分 × ${thickMm} mm`;
+  }
+  ['len','wid','thick'].forEach(id=>{
+    $(id).addEventListener('input', updateProductNote);
+  });
+  updateProductNote();
+
+  update();
+
+  // ---- 報價單日期預設今天 ----
+  $('quoteDate').value = new Date().toISOString().slice(0,10);
+
+  const bagTypeNames = {flat:'平口袋', vest:'背心袋', handle:'手提袋', separator:'隔層膜', selfadh:'自黏袋', tamper:'破壞袋'};
+
+  // ---- 報價單位切換(公斤/PCS) ----
+  let quoteUnit = 'kg';
+  const quoteUnitToggle = $('quoteUnitToggle');
+  quoteUnitToggle.addEventListener('click', e=>{
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    quoteUnit = btn.dataset.unit;
+    [...quoteUnitToggle.children].forEach(b=>b.classList.toggle('active', b===btn));
+  });
+
+  // ---- 圖樣上傳(自動壓縮以降低儲存資料量) ----
+  function compressImage(file, maxSize, quality){
+    return new Promise((resolve, reject)=>{
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        const img = new Image();
+        img.onload = ()=>{
+          let { width, height } = img;
+          if(width > maxSize || height > maxSize){
+            if(width >= height){ height = Math.round(height * maxSize/width); width = maxSize; }
+            else { width = Math.round(width * maxSize/height); height = maxSize; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = reader.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  $('quoteImageInput').addEventListener('change', async (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    try{
+      quoteImageData = await compressImage(file, 800, 0.7);
+      $('quoteImagePreview').src = quoteImageData;
+      $('quoteImagePreview').style.display = 'block';
+      $('quoteImageClearBtn').style.display = 'block';
+      saveImage();
+    }catch(err){
+      console.error('圖片處理失敗', err);
+    }
+  });
+  $('quoteImageClearBtn').addEventListener('click', ()=>{
+    quoteImageData = null;
+    $('quoteImageInput').value = '';
+    $('quoteImagePreview').src = '';
+    $('quoteImagePreview').style.display = 'none';
+    $('quoteImageClearBtn').style.display = 'none';
+    saveImage();
+  });
+
+  // ---- 產生報價單 ----
+  $('genQuoteBtn').addEventListener('click', ()=>{
+    const spec = getSpec();
+    const companyName = '新力塑膠有限公司';
+    const companyPhone = '02-2902-2598';
+    const companyAddress = '新北市新莊區壽山路33號之20';
+    const customerName = $('customerName').value.trim();
+    const productNote = $('productNote').value || '—';
+    const quoteDate = $('quoteDate').value || '—';
+
+    $('qsCompany').textContent = companyName;
+    const contactParts = [];
+    if(companyAddress) contactParts.push(companyAddress);
+    if(companyPhone) contactParts.push(`Tel:${companyPhone}`);
+    $('qsCompanyContact').innerHTML = `
+      <span>${contactParts.join('　|　')}</span>
+      <span>報價日期:${quoteDate}</span>
+    `;
+    $('qsMeta').innerHTML = customerName ? `客戶名稱:${customerName}` : '';
+    $('qsMeta').style.display = customerName ? 'block' : 'none';
+
+    const totalDisplay = 'NT$ ' + currentTotal.toLocaleString(undefined,{maximumFractionDigits:0});
+
+    const printColors = parseFloat($('printColors').value)||0;
+    const printFeePerColor = parseFloat($('printFee').value)||0;
+    const printLine = printColors>0
+      ? `<div class="brow"><span>印刷色數</span><span>${printColors} 色</span></div>
+         <div class="brow"><span>版費</span><span>NT$ ${printFeePerColor.toLocaleString()} / 色(共 NT$ ${(printFeePerColor*printColors).toLocaleString()})</span></div>`
+      : '';
+
+    const thickMmDisplay = $('thick').value;
+
+    const specLine = quoteUnit === 'kg'
+      ? `<div class="brow"><span>品名/規格</span><span>${productNote}</span></div>
+         <div class="brow"><span>袋型</span><span>${bagTypeNames[bagType]}</span></div>
+         <div class="brow"><span>厚度</span><span>${thickMmDisplay} mm</span></div>
+         <div class="brow"><span>總重量</span><span>${isNaN(spec.totalWeight)?'—':spec.totalWeight.toFixed(2)} 公斤</span></div>
+         ${printLine}`
+      : `<div class="brow"><span>品名/規格</span><span>${productNote}</span></div>
+         <div class="brow"><span>袋型</span><span>${bagTypeNames[bagType]}</span></div>
+         <div class="brow"><span>厚度</span><span>${thickMmDisplay} mm</span></div>
+         <div class="brow"><span>數量</span><span>${isNaN(spec.count)?'—':Math.round(spec.count).toLocaleString()} PCS</span></div>
+         ${printLine}`;
+
+    const unitPriceBox = quoteUnit === 'kg'
+      ? `<div class="quote-box"><div class="qlabel">每公斤單價</div><div class="qval">${$('perKgPrice').textContent}</div></div>`
+      : `<div class="quote-box"><div class="qlabel">每 PCS 單價</div><div class="qval">${$('perPcsPrice').textContent}</div></div>`;
+
+    const remark = $('quoteRemark').value.trim();
+    const remarkBlock = remark
+      ? `<p class="card-title" style="margin-top:20px;">備註</p>
+         <p style="font-family:var(--serif);font-size:16px;line-height:1.7;white-space:pre-wrap;">${remark.replace(/</g,'&lt;')}</p>`
+      : '';
+
+    const imageBlock = quoteImageData
+      ? `<div style="margin-top:20px;"><img src="${quoteImageData}" style="max-width:100%;max-height:220px;border:1.5px solid var(--rule);border-radius:2px;"></div>`
+      : '';
+
+    $('qsBody').innerHTML = `
+      <p class="card-title" style="margin-top:0;">產品規格</p>
+      <div class="breakdown">${specLine}</div>
+      <div class="quote-grid">
+        ${unitPriceBox}
+        <div class="quote-box"><div class="qlabel">總價</div><div class="qval">${totalDisplay}</div></div>
+      </div>
+      ${remarkBlock}
+      ${imageBlock}
+    `;
+
+    document.querySelector('body > .wrap').style.display = 'none';
+    $('quoteSheet').style.display = 'block';
+    window.scrollTo(0,0);
+  });
+
+  $('backToFormBtn').addEventListener('click', ()=>{
+    $('quoteSheet').style.display = 'none';
+    document.querySelector('body > .wrap').style.display = 'block';
+  });
+
+  // ---- 自動儲存 / 還原表單內容 ----
+  const FIELD_IDS = ['customerName','productNote','quoteDate','len','wid','thick','printColors','known',
+    'specialFee','printFee','shipFee','procBlowFee','procDyeFee','procPrintFee','procSealFee',
+    'selfAdhPrice','tamperPrice','vestCutLen','vestCutWid','handleCutLen','handleCutWid',
+    'ldBags','ldPrice','ldMonthPrice','lldBags','lldPrice','lldMonthPrice',
+    'hdBags','hdPrice','hdMonthPrice','mllBags','mllPrice','mllMonthPrice'];
+  const CHECKBOX_IDS = ['enableBlow','enableDye','enablePrintProc','enableSeal','enableSelfAdh','enableTamper'];
+  const STORAGE_KEY = 'plastic-bag-quote-state';
+
+  function collectState(){
+    const state = { fields:{}, checks:{}, bagType, qwMode, quoteUnit };
+    FIELD_IDS.forEach(id=>{ const el = $(id); if(el) state.fields[id] = el.value; });
+    CHECKBOX_IDS.forEach(id=>{ const el = $(id); if(el) state.checks[id] = el.checked; });
+    return state;
+  }
+
+  let saveTimer = null;
+  let saveFailCount = 0;
+  async function trySave(){
+    try{
+      await window.storage.set(STORAGE_KEY, JSON.stringify(collectState()), false);
+      saveFailCount = 0;
+    }catch(e){
+      saveFailCount++;
+      if(saveFailCount === 1){
+        // 第一次失敗,稍等後重試一次
+        setTimeout(()=>{ trySave(); }, 800);
+      } else {
+        console.error('儲存失敗(已重試)', e);
+      }
+    }
+  }
+  function scheduleSave(){
+    if(!window.storage) return; // 此環境不支援持久化儲存,略過
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(trySave, 400);
+  }
+  document.addEventListener('input', scheduleSave);
+  document.addEventListener('change', scheduleSave);
+
+  const IMAGE_STORAGE_KEY = 'plastic-bag-quote-image';
+
+  let imageSaveFailCount = 0;
+  async function saveImage(){
+    if(!window.storage) return;
+    try{
+      if(quoteImageData){
+        await window.storage.set(IMAGE_STORAGE_KEY, quoteImageData, false);
+      } else {
+        await window.storage.delete(IMAGE_STORAGE_KEY, false);
+      }
+      imageSaveFailCount = 0;
+    }catch(e){
+      imageSaveFailCount++;
+      if(imageSaveFailCount === 1){
+        setTimeout(()=>{ saveImage(); }, 800);
+      } else {
+        console.error('圖片儲存失敗(已重試)', e);
+      }
+    }
+  }
+
+  async function restoreImage(){
+    if(!window.storage) return;
+    try{
+      const res = await window.storage.get(IMAGE_STORAGE_KEY, false);
+      if(res && res.value){
+        quoteImageData = res.value;
+        $('quoteImagePreview').src = quoteImageData;
+        $('quoteImagePreview').style.display = 'block';
+        $('quoteImageClearBtn').style.display = 'block';
+      }
+    }catch(e){ /* 尚無圖片或讀取失敗,略過 */ }
+  }
+
+  async function restoreState(){
+    if(!window.storage) return;
+    let res;
+    try{
+      res = await window.storage.get(STORAGE_KEY, false);
+    }catch(e){ return; } // 尚無儲存資料或讀取失敗,略過還原
+    if(!res || !res.value) return;
+    let state;
+    try{ state = JSON.parse(res.value); }catch(e){ return; }
+
+    Object.entries(state.fields||{}).forEach(([id,val])=>{ const el = $(id); if(el) el.value = val; });
+    Object.entries(state.checks||{}).forEach(([id,val])=>{
+      const el = $(id);
+      if(el && el.checked !== val){ el.checked = val; el.dispatchEvent(new Event('change')); }
+    });
+
+    if(state.bagType){
+      bagType = state.bagType;
+      const btn = bagTypeToggle.querySelector(`[data-type="${bagType}"]`);
+      if(btn) [...bagTypeToggle.children].forEach(b=>b.classList.toggle('active', b===btn));
+      const showCut = bagType === 'vest' || bagType === 'handle';
+      $('vestCutRow').style.display = bagType === 'vest' ? 'flex' : 'none';
+      $('handleCutRow').style.display = bagType === 'handle' ? 'flex' : 'none';
+      $('cutNote').style.display = showCut ? 'block' : 'none';
+      $('separatorNote').style.display = bagType === 'separator' ? 'block' : 'none';
+    }
+    if(state.qwMode){
+      qwMode = state.qwMode;
+      const btn = qwToggle.querySelector(`[data-mode="${qwMode}"]`);
+      if(btn) [...qwToggle.children].forEach(b=>b.classList.toggle('active', b===btn));
+      if(qwMode === 'q'){
+        $('knownLabel').textContent = '數量 (PCS)';
+        $('outLabel').textContent = '總重量';
+        $('calcOutUnit').textContent = '公斤';
+      } else {
+        $('knownLabel').textContent = '總重量 (公斤)';
+        $('outLabel').textContent = '數量';
+        $('calcOutUnit').textContent = 'PCS';
+      }
+    }
+    if(state.quoteUnit){
+      quoteUnit = state.quoteUnit;
+      const btn = quoteUnitToggle.querySelector(`[data-unit="${quoteUnit}"]`);
+      if(btn) [...quoteUnitToggle.children].forEach(b=>b.classList.toggle('active', b===btn));
+    }
+    updateProductNote();
+    update();
+  }
+  restoreState();
+  restoreImage();
+</script>
+</body>
+</html>
